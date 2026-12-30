@@ -1,16 +1,22 @@
 import React from 'react'
-import { Clock, Feather } from 'lucide-react'
+import { BookOpen, Clock, Feather } from 'lucide-react'
 import { getFontById, getInkById } from '../constants/options'
 import {
+  formatChapterCount,
+  getBookChapterCount,
+  getBookPreviewText,
+  getBookWordCount,
+} from '../utils/bookStructure'
+import {
   buildExcerpt,
-  countWords,
   formatLastEdited,
   formatWordCount,
 } from '../utils/text'
 
 export function BookCard({ book, onOpen }) {
-  const words = countWords(book.content)
-  const excerpt = buildExcerpt(book.content)
+  const totalWords = getBookWordCount(book)
+  const chapterCount = getBookChapterCount(book)
+  const excerpt = buildExcerpt(getBookPreviewText(book))
   const ink = getInkById(book.inkId)
   const font = getFontById(book.fontId)
   const lastEdited = formatLastEdited(book.updatedAt)
@@ -24,9 +30,15 @@ export function BookCard({ book, onOpen }) {
     >
       {/* Title + subtle ink nib swatch */}
       <div className="flex w-full items-start justify-between gap-3">
-        <h2 className="font-serif text-[1.2rem] font-semibold leading-snug text-ink group-hover:text-ink-deep">
-          {book.title}
-        </h2>
+        <div className="min-w-0">
+          <h2 className="font-serif text-[1.2rem] font-semibold leading-snug text-ink group-hover:text-ink-deep">
+            {book.title}
+          </h2>
+          <div className="mt-1 inline-flex items-center gap-1.5 text-[11.5px] font-medium text-taupe">
+            <BookOpen className="h-3.5 w-3.5 text-taupe-light" />
+            <span className="tabular-nums">{formatChapterCount(chapterCount)}</span>
+          </div>
+        </div>
         <span
           aria-hidden="true"
           title={`Ink: ${ink.label}`}
@@ -53,7 +65,12 @@ export function BookCard({ book, onOpen }) {
       {excerpt ? (
         <p
           className="line-clamp-3 w-full text-[14.5px] leading-relaxed text-ink/80"
-          style={{ fontFamily: font.id === 'lora' || font.id === 'merriweather' ? font.family : undefined }}
+          style={{
+            fontFamily:
+              font.id === 'lora' || font.id === 'merriweather'
+                ? font.family
+                : undefined,
+          }}
         >
           {excerpt}
         </p>
@@ -64,14 +81,14 @@ export function BookCard({ book, onOpen }) {
         </p>
       )}
 
-      {/* Footer: timestamp + current word count only */}
+      {/* Footer: timestamp + total rolled-up current word count only */}
       <div className="mt-0.5 flex w-full items-center justify-between border-t border-border/70 pt-2.5 text-xs text-taupe">
         <span className="inline-flex items-center gap-1.5">
           <Clock className="h-3.5 w-3.5 text-taupe-light" />
           {lastEdited}
         </span>
         <span className="font-medium tabular-nums text-ink/85">
-          {formatWordCount(words)}
+          {formatWordCount(totalWords)}
         </span>
       </div>
     </button>

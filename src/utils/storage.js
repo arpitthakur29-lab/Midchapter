@@ -4,9 +4,16 @@ import {
   DEFAULT_PAPER_ID,
   createStarterBooks,
 } from '../constants/options'
+import { normalizeAndMigrateBook } from './bookStructure'
 
 const BOOKS_KEY = 'midchapter_books_v1'
 const CUSTOM_GENRES_KEY = 'midchapter_custom_genres_v1'
+
+const DEFAULT_STYLE = {
+  fontId: DEFAULT_FONT_ID,
+  inkId: DEFAULT_INK_ID,
+  paperId: DEFAULT_PAPER_ID,
+}
 
 function isValidBook(item) {
   return (
@@ -17,28 +24,29 @@ function isValidBook(item) {
   )
 }
 
-function normalizeBook(item) {
-  const now = Date.now()
-  return {
-    id: item.id,
-    title: item.title.trim() || 'Untitled',
-    genres: Array.isArray(item.genres)
-      ? item.genres.filter((g) => typeof g === 'string' && g.trim().length > 0)
-      : [],
-    content: typeof item.content === 'string' ? item.content : '',
-    fontId: typeof item.fontId === 'string' ? item.fontId : DEFAULT_FONT_ID,
-    inkId: typeof item.inkId === 'string' ? item.inkId : DEFAULT_INK_ID,
-    paperId: typeof item.paperId === 'string' ? item.paperId : DEFAULT_PAPER_ID,
-    createdAt: typeof item.createdAt === 'number' ? item.createdAt : now,
-    updatedAt: typeof item.updatedAt === 'number' ? item.updatedAt : now,
+function didBookNeedMigration(raw) {
+  if (!raw || typeof raw !== 'object') return false
+  if (!Array.isArray(raw.chapters) || raw.chapters.length === 0) return true
+  for (const ch of raw.chapters) {
+    if (!ch || !Array.isArray(ch.sections) || ch.sections.length === 0) {
+      return true
+    }
+    for (const sec of ch.sections) {
+      if (!sec || typeof sec.wordCount !== 'number') {
+        return true
+      }
+    }
   }
+  return false
 }
 
 export function loadBooks() {
   try {
     const raw = window.localStorage.getItem(BOOKS_KEY)
     if (raw === null) {
-      const starters = createStarterBooks()
+      const starters = createStarterBooks().map((item) =>
+        normalizeAndMigrateBook(item, DEFAULT_STYLE),
+      )
       saveBooks(starters)
       return starters
     }
@@ -46,7 +54,15 @@ export function loadBooks() {
     if (!Array.isArray(parsed)) {
       return []
     }
-    return parsed.filter(isValidBook).map(normalizeBook)
+    const valid = parsed.filter(isValidBook)
+    const needsPersist = valid.some(didBookNeedMigration)
+    const migrated = valid.map((item) =>
+      normalizeAndMigrateBook(item, DEFAULT_STYLE),
+    )
+    if (needsPersist) {
+      saveBooks(migrated)
+    }
+    return migrated
   } catch {
     return []
   }

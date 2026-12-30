@@ -8,13 +8,20 @@ Everything stays locally on your device (`localStorage`) — no accounts, no clo
 
 - **Warm Paper & Ink Design:** Cream paper canvas (`#FAF7F2`), soft white cards, charcoal ink (`#2C2925`), muted taupe accents, and tactile 3D buttons.
 - **Dynamic Top Genre Bar:** Shows `All` plus only the genres that currently have at least one book assigned. Automatically updates when books are added, edited, or deleted.
-- **Book Shelf Cards:** Title, genre tags, preview excerpt, last-edited timestamp, and current word count only.
-- **Tactile `+` Floating Button:** Opens an Add New Book sheet with all 20 preset genres and an inline **Add Custom Genre** input.
+- **Book Shelf Cards:** Title, genre tags, chapter count (e.g., `2 chapters`), preview excerpt, last-edited timestamp, and total rolled-up current word count across all chapters and sections.
+- **Tactile `+` Floating Button:** Opens an Add New Book sheet with all 20 preset genres and an inline **Add Custom Genre** input. New books start with `Chapter 1` containing `Section 1`.
+- **Chapters & Nested Sections (Table of Contents Drawer):**
+  - Nested data model: `chapters: [{ id, title, sections: [{ id, title, content, wordCount, updatedAt }] }]`.
+  - Book total word count at the top of the TOC drawer, rolled-up word counts per chapter, and individual word counts per section.
+  - **Add Chapter** presets: `Preface`, `Prologue`, `Introduction`, `Chapter [Next Number]`, `Interlude`, `Epilogue`, `Afterword`, `Appendix`, `Notes`, plus custom title.
+  - **Add Section** inline `+` button on every chapter row with presets: `Section [Next Number]`, `Scene [Next Number]`, `Part [Next Number]`, `Opening`, `Subheading`, `Flashback`, `Dialogue`, `Notes`, plus custom title.
+  - Expand/collapse chapters, reorder (move up/down), rename, and delete/reset with clean in-app confirmation modals.
 - **Pen & Paper Writing Canvas:**
+  - Clean `Chapter > Section` breadcrumb and active section live word count in the header.
   - **7 Google Fonts:** Kalam, Caveat, Indie Flower, Dancing Script, Patrick Hand, Lora, Merriweather (tuned sizes and line heights).
   - **5 Fountain Pen Inks:** Fountain Blue (`#1B3B6F`), Classic Black (`#1F1E1C`), Sepia Ink (`#5C3A21`), Forest Green (`#234B38`), Burgundy (`#6B1F2E`).
   - **3 Paper Styles:** Plain Cream, Ruled Lines (aligned to text line height), and Dotted Journal.
-  - Auto-save on every change, live word count, editable title/genres, and an in-app delete confirmation modal.
+  - Auto-save on every change, plus automatic migration for legacy flat `content` books or chapters without `sections`.
 
 ## Local Development
 

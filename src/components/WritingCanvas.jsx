@@ -3,7 +3,8 @@ import {
   ArrowLeft,
   Check,
   ChevronDown,
-  PenLine,
+  ChevronRight,
+  List,
   Trash2,
 } from 'lucide-react'
 import {
@@ -14,26 +15,29 @@ import {
   getInkById,
   getPaperById,
 } from '../constants/options'
-import { countWords, formatWordCount } from '../utils/text'
+import { getSectionWordCount, resolveActivePointers } from '../utils/bookStructure'
+import { formatWordCount } from '../utils/text'
 
 const CANVAS_PAD_TOP = 24
 
 export function WritingCanvas({
   book,
   onBack,
-  onUpdate,
-  onRequestDelete,
-  onRequestEditDetails,
+  onOpenToc,
+  onUpdateContent,
+  onUpdateStyle,
+  onRequestDeleteBook,
 }) {
   const [activePanel, setActivePanel] = useState(null) // 'font' | 'ink' | 'paper' | null
   const [saveState, setSaveState] = useState('saved') // 'saved' | 'saving'
   const saveTimerRef = useRef(null)
   const textareaRef = useRef(null)
 
+  const { chapter: activeChapter, section: activeSection } = resolveActivePointers(book)
   const currentFont = getFontById(book.fontId)
   const currentInk = getInkById(book.inkId)
   const currentPaper = getPaperById(book.paperId)
-  const wordCount = countWords(book.content)
+  const sectionWordCount = getSectionWordCount(activeSection)
 
   useEffect(() => {
     const handleKeyDown = (event) => {
@@ -64,22 +68,23 @@ export function WritingCanvas({
   }
 
   const handleContentChange = (event) => {
-    onUpdate(book.id, { content: event.target.value })
+    if (!activeChapter || !activeSection) return
+    onUpdateContent(book.id, activeChapter.id, activeSection.id, event.target.value)
     triggerSavedPulse()
   }
 
   const handleSelectFont = (fontId) => {
-    onUpdate(book.id, { fontId })
+    onUpdateStyle(book.id, { fontId })
     triggerSavedPulse()
   }
 
   const handleSelectInk = (inkId) => {
-    onUpdate(book.id, { inkId })
+    onUpdateStyle(book.id, { inkId })
     triggerSavedPulse()
   }
 
   const handleSelectPaper = (paperId) => {
-    onUpdate(book.id, { paperId })
+    onUpdateStyle(book.id, { paperId })
     triggerSavedPulse()
   }
 
@@ -98,7 +103,7 @@ export function WritingCanvas({
     <div className="fixed inset-0 z-40 flex flex-col bg-paper">
       {/* Top Writing Header */}
       <header className="pt-safe shrink-0 border-b border-border/80 bg-paper/95 backdrop-blur-sm">
-        <div className="mx-auto flex w-full max-w-3xl items-center gap-2.5 px-3 py-2.5 sm:px-4">
+        <div className="mx-auto flex w-full max-w-3xl items-center gap-2 px-3 py-2.5 sm:px-4">
           <button
             id="canvas-back-btn"
             type="button"
@@ -110,24 +115,39 @@ export function WritingCanvas({
           </button>
 
           <button
-            id="canvas-edit-details-btn"
+            id="canvas-toc-btn"
             type="button"
-            onClick={onRequestEditDetails}
-            className="group min-w-0 flex-1 rounded-xl px-2 py-1 text-left transition-colors hover:bg-cream-hover/70"
-            title="Edit book title and genres"
+            onClick={onOpenToc}
+            aria-label="Open Table of Contents"
+            title="Table of Contents"
+            className="btn-tactile-paper h-10 w-10 shrink-0 rounded-xl p-0"
           >
-            <div className="flex items-center gap-1.5">
-              <h1 className="truncate font-serif text-base font-semibold leading-tight text-ink sm:text-lg">
-                {book.title}
-              </h1>
-              <PenLine className="h-3.5 w-3.5 shrink-0 text-taupe-light opacity-70 transition-opacity group-hover:opacity-100" />
+            <List className="h-4 w-4 text-ink" />
+          </button>
+
+          {/* Breadcrumb (Chapter > Section) + Active Section Live Word Count */}
+          <button
+            id="canvas-breadcrumb-btn"
+            type="button"
+            onClick={onOpenToc}
+            className="group min-w-0 flex-1 rounded-xl px-2 py-1 text-left transition-colors hover:bg-cream-hover/70"
+            title="Open Table of Contents"
+          >
+            <div className="flex min-w-0 items-center gap-1 font-serif text-[14.5px] font-semibold leading-tight text-ink sm:text-[15.5px]">
+              <span className="truncate max-w-[46%] text-ink/75 group-hover:text-ink">
+                {activeChapter?.title || 'Chapter 1'}
+              </span>
+              <ChevronRight className="h-3.5 w-3.5 shrink-0 text-taupe-light" />
+              <span className="truncate flex-1 text-ink">
+                {activeSection?.title || 'Section 1'}
+              </span>
             </div>
-            <div className="mt-0.5 flex items-center gap-2 text-xs text-taupe">
+            <div className="mt-0.5 flex items-center gap-1.5 text-[11.5px] text-taupe">
               <span
                 id="canvas-word-count"
                 className="font-medium tabular-nums text-ink/80"
               >
-                {formatWordCount(wordCount)}
+                {formatWordCount(sectionWordCount)}
               </span>
               <span aria-hidden="true" className="text-border-deep">
                 ·
@@ -146,8 +166,9 @@ export function WritingCanvas({
           <button
             id="canvas-delete-btn"
             type="button"
-            onClick={onRequestDelete}
+            onClick={onRequestDeleteBook}
             aria-label="Delete book"
+            title="Delete book"
             className="btn-tactile-paper h-10 w-10 shrink-0 rounded-xl p-0 text-taupe hover:border-crimson/35 hover:text-crimson"
           >
             <Trash2 className="h-4 w-4" />
@@ -360,9 +381,9 @@ export function WritingCanvas({
           <textarea
             ref={textareaRef}
             id="writing-canvas-textarea"
-            value={book.content}
+            value={activeSection?.content || ''}
             onChange={handleContentChange}
-            placeholder="Begin writing here…"
+            placeholder={`Begin writing ${activeSection?.title || 'here'}…`}
             spellCheck="true"
             autoCapitalize="sentences"
             autoCorrect="on"
