@@ -1,0 +1,228 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --paper-bg: #faf7f2;
+    --surface-bg: #ffffff;
+    --ink-color: #2c2925;
+    --taupe-color: #7a736a;
+    --border-color: #e6dfd5;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+  }
+
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    background-color: var(--paper-bg);
+    color: var(--ink-color);
+  }
+
+  body {
+    font-family: 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    background-image:
+      radial-gradient(rgba(122, 115, 106, 0.045) 1px, transparent 0),
+      radial-gradient(rgba(122, 115, 106, 0.03) 1px, transparent 0);
+    background-size: 28px 28px;
+    background-position: 0 0, 14px 14px;
+    overscroll-behavior-y: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button,
+  a,
+  [role='button'] {
+    touch-action: manipulation;
+  }
+}
+
+@layer components {
+  /* Tactile 3D primary ink button */
+  .btn-tactile-ink {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-ink-deep bg-ink text-paper font-medium transition-all duration-100 select-none;
+    box-shadow: 0 3px 0 #141210;
+  }
+  .btn-tactile-ink:hover:not(:disabled) {
+    @apply bg-[#38342F];
+  }
+  .btn-tactile-ink:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #141210;
+  }
+  .btn-tactile-ink:disabled {
+    @apply opacity-45 cursor-not-allowed;
+    box-shadow: 0 2px 0 #141210;
+  }
+
+  /* Tactile 3D soft paper button */
+  .btn-tactile-paper {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-surface text-ink font-medium transition-all duration-100 select-none;
+    box-shadow: 0 3px 0 #ddd4c7;
+  }
+  .btn-tactile-paper:hover:not(:disabled) {
+    @apply bg-[#FDFBF8] border-border-deep;
+  }
+  .btn-tactile-paper:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #ddd4c7;
+  }
+  .btn-tactile-paper:disabled {
+    @apply opacity-45 cursor-not-allowed;
+  }
+
+  /* Tactile 3D destructive crimson button */
+  .btn-tactile-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-crimson-deep bg-crimson text-paper font-medium transition-all duration-100 select-none;
+    box-shadow: 0 3px 0 #6f1a1b;
+  }
+  .btn-tactile-danger:hover:not(:disabled) {
+    @apply bg-[#8F2425];
+  }
+  .btn-tactile-danger:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #6f1a1b;
+  }
+
+  /* Tactile 3D book card */
+  .card-tactile {
+    @apply w-full text-left rounded-2xl border border-border bg-surface transition-all duration-150;
+    box-shadow: 0 3px 0 #e2d9cd, 0 8px 20px -12px rgba(44, 41, 37, 0.14);
+  }
+  .card-tactile:hover {
+    @apply border-border-deep;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 0 #dcd1c2, 0 12px 24px -12px rgba(44, 41, 37, 0.18);
+  }
+  .card-tactile:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #dcd1c2, 0 3px 8px -4px rgba(44, 41, 37, 0.14);
+  }
+
+  /* Tactile 3D FAB */
+  .fab-tactile {
+    @apply inline-flex items-center justify-center rounded-2xl border border-ink-deep bg-ink text-paper transition-all duration-100 select-none;
+    box-shadow: 0 5px 0 #141210, 0 14px 26px -8px rgba(44, 41, 37, 0.34);
+  }
+  .fab-tactile:hover {
+    @apply bg-[#38342F];
+  }
+  .fab-tactile:active {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 #141210, 0 6px 12px -4px rgba(44, 41, 37, 0.25);
+  }
+
+  /* Tactile genre pill */
+  .pill-tactile {
+    @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-sm font-medium transition-all duration-100 select-none shrink-0;
+  }
+  .pill-tactile-active {
+    @apply border-ink-deep bg-ink text-paper;
+    box-shadow: 0 3px 0 #141210;
+  }
+  .pill-tactile-active:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #141210;
+  }
+  .pill-tactile-inactive {
+    @apply border-border bg-surface text-taupe hover:text-ink hover:border-border-deep;
+    box-shadow: 0 2px 0 #e2d9cd;
+  }
+  .pill-tactile-inactive:active {
+    transform: translateY(1.5px);
+    box-shadow: 0 0.5px 0 #e2d9cd;
+  }
+}
+
+/* Hide scrollbars cleanly for horizontal genre bar */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Smooth safe-area utility padding */
+.pt-safe {
+  padding-top: max(var(--safe-top), 0px);
+}
+.pb-safe {
+  padding-bottom: max(var(--safe-bottom), 0px);
+}
+
+/* Writing canvas paper textures */
+.paper-surface-plain {
+  background-color: #fcf9f4;
+  background-image: none;
+}
+
+.paper-surface-ruled {
+  background-color: #fcf9f4;
+  background-image: linear-gradient(
+    to bottom,
+    transparent calc(var(--line-height, 34px) - 1px),
+    rgba(122, 115, 106, 0.24) calc(var(--line-height, 34px) - 1px),
+    rgba(122, 115, 106, 0.24) var(--line-height, 34px)
+  );
+  background-size: 100% var(--line-height, 34px);
+  background-position: 0 var(--pad-top, 24px);
+  background-attachment: local;
+}
+
+.paper-surface-dotted {
+  background-color: #fcf9f4;
+  background-image: radial-gradient(
+    circle,
+    rgba(122, 115, 106, 0.34) 1.25px,
+    transparent 1.25px
+  );
+  background-size: 24px 24px;
+  background-position: 12px 12px;
+  background-attachment: local;
+}
+
+/* Paper preview swatches */
+.paper-preview-plain {
+  background-color: #fcf9f4;
+}
+.paper-preview-ruled {
+  background-color: #fcf9f4;
+  background-image: linear-gradient(
+    to bottom,
+    transparent 6px,
+    rgba(122, 115, 106, 0.38) 6px,
+    rgba(122, 115, 106, 0.38) 7px
+  );
+  background-size: 100% 7px;
+}
+.paper-preview-dotted {
+  background-color: #fcf9f4;
+  background-image: radial-gradient(
+    circle,
+    rgba(122, 115, 106, 0.45) 1px,
+    transparent 1px
+  );
+  background-size: 7px 7px;
+  background-position: 3.5px 3.5px;
+}
+
+/* Gentle custom scrollbars for writing area */
+.writing-textarea {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(122, 115, 106, 0.28) transparent;
+}
+.writing-textarea::-webkit-scrollbar {
+  width: 6px;
+}
+.writing-textarea::-webkit-scrollbar-track {
+  background: transparent;
+}
+.writing-textarea::-webkit-scrollbar-thumb {
+  background-color: rgba(122, 115, 106, 0.28);
+  border-radius: 9999px;
+}

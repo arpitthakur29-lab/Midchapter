@@ -1,0 +1,11 @@
+{
+  "appId": "com.midchapter.writersapp",
+  "appName": "Midchapter",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#FAF7F2"
+  }
+}

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Midchapter</string>
+    <string name="title_activity_main">Midchapter</string>
+    <string name="package_name">com.midchapter.writersapp</string>
+    <string name="custom_url_scheme">com.midchapter.writersapp</string>
+</resources>
